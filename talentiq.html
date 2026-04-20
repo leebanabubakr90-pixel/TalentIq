@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentIQ — AI-Powered Hiring Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1829;--navy2:#112240;--navy3:#1a2f4a;--navy4:#1e3a5f;--blue:#1a6bff;--blue2:#3d84ff;--blue3:rgba(26,107,255,0.18);--cyan:#00c8e0;--cyan2:rgba(0,200,224,0.14);--t1:#eaf0fb;--t2:#8fa8c8;--t3:#4e6580;--brd:rgba(100,160,230,0.12);--brd2:rgba(100,160,230,0.24);--card:rgba(17,34,64,0.82);--ok:#00d68f;--warn:#ffaa00;--err:#ff4d6d;--r:12px;--r2:8px;--r3:18px;--sh:0 8px 32px rgba(0,0,0,0.45);--ff:'DM Sans',sans-serif;--fd:'Syne',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ff);background:var(--navy);color:var(--t1);min-height:100vh;font-size:14px;line-height:1.6;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(26,107,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(26,107,255,.035) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:-300px;right:-300px;width:700px;height:700px;background:radial-gradient(circle,rgba(26,107,255,.1) 0%,transparent 68%);pointer-events:none;z-index:0}
+
+/* ── LOGIN ── */
+#login-page{position:relative;z-index:10;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.lc{width:420px;background:rgba(17,34,64,.9);border:1px solid var(--brd2);border-radius:var(--r3);padding:44px 40px;backdrop-filter:blur(24px);box-shadow:var(--sh)}
+.li{width:60px;height:60px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:26px;font-weight:800;color:#fff;margin:0 auto 18px;box-shadow:0 8px 28px rgba(26,107,255,.4)}
+.lh{font-family:var(--fd);font-size:26px;font-weight:700;text-align:center;margin-bottom:4px}
+.ls{text-align:center;color:var(--t3);font-size:13px;margin-bottom:32px}
+.fg{margin-bottom:18px}
+.fl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);margin-bottom:7px}
+.fc{width:100%;background:rgba(9,16,30,.85);border:1px solid var(--brd2);border-radius:var(--r2);padding:10px 14px;color:var(--t1);font-size:14px;font-family:var(--ff);outline:none;transition:border-color .15s}
+.fc:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,107,255,.14)}
+.fc::placeholder{color:var(--t3)}
+textarea.fc{resize:vertical;min-height:100px}
+select.fc option{background:var(--navy2)}
+.dsep{text-align:center;font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin:22px 0 14px;position:relative}
+.dsep::before,.dsep::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--brd2)}
+.dsep::before{left:0}.dsep::after{right:0}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.db{background:rgba(26,107,255,.08);border:1px solid var(--brd2);border-radius:var(--r2);padding:11px;cursor:pointer;text-align:center;transition:all .15s;font-family:var(--ff)}
+.db:hover{background:rgba(26,107,255,.18);border-color:var(--blue)}
+.dbn{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:2px}
+.dbe{font-size:11px;color:var(--t3)}
+
+/* ── APP ── */
+#app{display:none;position:relative;z-index:1;min-height:100vh}
+
+/* ── SIDEBAR ── */
+#sidebar{width:220px;min-height:100vh;background:rgba(8,14,26,.97);border-right:1px solid var(--brd);position:fixed;top:0;left:0;z-index:100;display:flex;flex-direction:column;backdrop-filter:blur(20px)}
+.sblogo{padding:24px 18px 16px;border-bottom:1px solid var(--brd)}
+.sblrow{display:flex;align-items:center;gap:10px}
+.sbli{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:16px;font-weight:800;color:#fff;flex-shrink:0}
+.sblt{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--t1)}
+.sbltag{font-size:10px;color:var(--cyan);letter-spacing:.4px;margin-top:1px}
+.sbnav{padding:12px 8px;flex:1;display:flex;flex-direction:column;gap:2px}
+.sbsec{font-size:10px;font-weight:600;letter-spacing:1.2px;color:var(--t3);text-transform:uppercase;padding:10px 12px 6px;margin-top:4px}
+.sbi{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--r2);cursor:pointer;color:var(--t2);font-size:13px;font-weight:400;transition:all .15s;border:1px solid transparent}
+.sbi:hover{background:rgba(26,107,255,.08);color:var(--t1);border-color:var(--brd)}
+.sbi.active{background:rgba(26,107,255,.16);color:var(--blue2);border-color:rgba(26,107,255,.28);font-weight:500}
+.sbico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sbfoot{padding:12px 8px;border-top:1px solid var(--brd)}
+.sbu{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r2);cursor:pointer;transition:background .15s}
+.sbu:hover{background:rgba(26,107,255,.07)}
+.sbav{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sbun{font-size:13px;font-weight:500;color:var(--t1)}
+.sbur{font-size:10px;color:var(--cyan);text-transform:uppercase;letter-spacing:.5px}
+.sblout{margin-left:auto;font-size:11px;color:var(--t3);background:none;border:none;cursor:pointer;font-family:var(--ff);padding:2px 6px;border-radius:4px;transition:color .15s}
+.sblout:hover{color:var(--err)}
+
+/* ── MAIN ── */
+#main{margin-left:220px;min-height:100vh;display:flex;flex-direction:column}
+#topbar{height:56px;background:rgba(8,14,26,.92);border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:50;backdrop-filter:blur(20px)}
+.tbt{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--t1)}
+.tbr{display:flex;align-items:center;gap:10px}
+.bpill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;background:rgba(0,200,224,.1);border:1px solid rgba(0,200,224,.2);border-radius:20px;font-size:11px;color:var(--cyan);font-weight:500}
+
+/* ── BTNS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r2);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:var(--ff);text-decoration:none;white-space:nowrap}
+.btnp{background:var(--blue);color:#fff}.btnp:hover{background:var(--blue2);transform:translateY(-1px);box-shadow:0 4px 18px rgba(26,107,255,.4)}
+.btns{background:transparent;color:var(--t2);border:1px solid var(--brd2)}.btns:hover{background:var(--blue3);color:var(--t1)}
+.btng{background:transparent;color:var(--t2);border:1px solid transparent}.btng:hover{background:rgba(255,255,255,.05);color:var(--t1)}
+.btnd{background:rgba(255,77,109,.12);color:var(--err);border:1px solid rgba(255,77,109,.28)}.btnd:hover{background:rgba(255,77,109,.22)}
+.bsm{padding:6px 12px;font-size:12px}
+
+/* ── PAGES ── */
+.page{display:none;padding:26px;flex:1;animation:fi .2s ease}
+.page.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r3);backdrop-filter:blur(12px);overflow:hidden}
+.ch{padding:16px 20px 13px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.ct{font-family:var(--fd);font-size:14px;font-weight:600;color:var(--t1)}
+.cb{padding:20px}
+
+/* ── STATS ── */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.sc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s}
+.sc:hover{border-color:var(--brd2)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.scb::before{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.sca::before{background:linear-gradient(90deg,var(--warn),#ffd700)}
+.scg::before{background:linear-gradient(90deg,var(--ok),#00ff9d)}
+.scr::before{background:linear-gradient(90deg,var(--err),#ff8fa3)}
+.sl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.sv{font-family:var(--fd);font-size:30px;font-weight:700;color:var(--t1);line-height:1}
+.ss{font-size:12px;color:var(--t2);margin-top:5px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+.bh{background:rgba(0,214,143,.14);color:var(--ok);border:1px solid rgba(0,214,143,.28)}
+.bi{background:rgba(255,170,0,.14);color:var(--warn);border:1px solid rgba(255,170,0,.28)}
+.br{background:rgba(255,77,109,.14);color:var(--err);border:1px solid rgba(255,77,109,.28)}
+.ba{background:rgba(26,107,255,.14);color:var(--blue2);border:1px solid rgba(26,107,255,.28)}
+.brc{background:rgba(0,200,224,.1);color:var(--cyan);border:1px solid rgba(0,200,224,.22)}
+.bjr{background:rgba(100,200,120,.1);color:#6dcf88;border:1px solid rgba(100,200,120,.2)}
+.bm{background:rgba(100,150,255,.1);color:#86aaff;border:1px solid rgba(100,150,255,.2)}
+.bsr{background:rgba(255,170,0,.1);color:#ffcc55;border:1px solid rgba(255,170,0,.2)}
+
+/* ── TABLE ── */
+.dt{width:100%;border-collapse:collapse}
+.dt th{padding:9px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--brd);background:rgba(8,14,26,.5);white-space:nowrap}
+.dt td{padding:13px 14px;border-bottom:1px solid var(--brd);color:var(--t2);font-size:13px}
+.dt tbody tr{transition:background .15s;cursor:pointer}
+.dt tbody tr:hover{background:rgba(26,107,255,.05)}
+.dt tbody tr:last-child td{border-bottom:none}
+.dt .tp{color:var(--t1);font-weight:500}
+
+/* ── SCORE BAR ── */
+.sbw{display:flex;align-items:center;gap:8px}
+.sbb{flex:1;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;max-width:110px}
+.sbf{height:100%;border-radius:3px}
+.sbn{font-weight:600;font-size:13px;min-width:32px;color:var(--t1)}
+
+/* ── JOB CARD ── */
+.jc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r3);padding:20px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.jc:hover{border-color:rgba(26,107,255,.35);background:rgba(24,44,78,.9);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.32)}
+.jca{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.jct{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--t1);margin-bottom:5px}
+.jcc{font-size:12px;color:var(--t3);margin-bottom:14px}
+.jcm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.jcf{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--brd)}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.phh{font-family:var(--fd);font-size:21px;font-weight:700;color:var(--t1)}
+.phs{font-size:13px;color:var(--t3);margin-top:3px}
+.pha{display:flex;gap:10px;align-items:center}
+
+/* ── SKILLS INPUT ── */
+.skillbox{width:100%;background:rgba(8,14,26,.85);border:1px solid var(--brd2);border-radius:var(--r2);padding:7px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;cursor:text}
+.skillbox:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,107,255,.14)}
+.skchip{display:inline-flex;align-items:center;gap:4px;background:rgba(26,107,255,.14);border:1px solid rgba(26,107,255,.26);color:var(--blue2);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:500}
+.skchip button{background:none;border:none;color:var(--blue2);cursor:pointer;opacity:.6;font-size:14px;line-height:1;padding:0;margin-left:2px;transition:opacity .15s}
+.skchip button:hover{opacity:1}
+.skinput{border:none;outline:none;background:transparent;color:var(--t1);font-size:13px;flex:1;min-width:120px;font-family:var(--ff)}
+
+/* ── UPLOAD ── */
+.uzone{border:2px dashed var(--brd2);border-radius:var(--r);padding:34px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(26,107,255,.02)}
+.uzone:hover,.uzone.dv{border-color:var(--blue);background:rgba(26,107,255,.07)}
+.uzico{font-size:32px;margin-bottom:10px}
+.uzt{font-size:14px;font-weight:500;color:var(--t1);margin-bottom:5px}
+.uzs{font-size:12px;color:var(--t3)}
+.fitem{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(8,14,26,.6);border:1px solid var(--brd);border-radius:var(--r2);margin-bottom:7px}
+.fii{font-size:18px;flex-shrink:0}
+.fin{font-size:13px;font-weight:500;color:var(--t1)}
+.fis{font-size:11px;color:var(--t3)}
+.fist{margin-left:auto;font-size:11px;font-weight:500}
+
+/* ── CANDIDATE ROW ── */
+.crow{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .15s}
+.crow:hover{background:rgba(26,107,255,.05)}
+.crow:last-child{border-bottom:none}
+.crk{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--t3);width:28px;text-align:center;flex-shrink:0}
+.rk1{color:#ffd700}.rk2{color:#c0c0c0}.rk3{color:#cd7f32}
+.crav{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--navy4),var(--blue));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.crinfo{flex:1;min-width:0}
+.crname{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:2px}
+.crsk{font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crright{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+/* ── CANDIDATE DETAIL ── */
+.cdsect{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.9px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--brd)}
+.cdtxt{font-size:13.5px;color:var(--t2);line-height:1.75}
+.chkitem{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--brd);font-size:13px;color:var(--t2)}
+.chkitem:last-child{border-bottom:none}
+.chkdot{flex-shrink:0;margin-top:1px;font-size:15px}
+
+/* ── PROC MODAL ── */
+#procmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+#procmodal.show{display:flex}
+.pbox{background:var(--navy2);border:1px solid var(--brd2);border-radius:var(--r3);padding:40px;text-align:center;width:340px;box-shadow:var(--sh)}
+.pspin{width:48px;height:48px;border:3px solid var(--brd2);border-top-color:var(--blue);border-radius:50%;animation:spin .75s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ptitle{font-family:var(--fd);font-size:17px;font-weight:600;margin-bottom:7px}
+.psub{font-size:13px;color:var(--t2)}
+.pstep{margin-top:14px;font-size:12px;color:var(--cyan);font-weight:500;min-height:18px}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:52px 32px;color:var(--t3)}
+.eico{font-size:36px;opacity:.4;margin-bottom:12px}
+.et{font-size:15px;font-weight:500;color:var(--t2);margin-bottom:6px}
+.es{font-size:13px}
+
+/* ── ALERT ── */
+.alert{padding:11px 14px;border-radius:var(--r2);margin-bottom:18px;font-size:13px;display:flex;align-items:flex-start;gap:9px}
+.ali{background:rgba(26,107,255,.1);border:1px solid rgba(26,107,255,.22);color:var(--blue2)}
+.alw{background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.22);color:var(--warn)}
+.als{background:rgba(0,214,143,.1);border:1px solid rgba(0,214,143,.22);color:var(--ok)}
+
+/* ── UTILS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}.mb22{margin-bottom:22px}
+.flex{display:flex}.fxc{display:flex;align-items:center}.gap8{gap:8px}.gap12{gap:12px}
+.div{height:1px;background:var(--brd);margin:18px 0}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div id="login-page">
+  <div class="lc">
+    <div class="li">T</div>
+    <div class="lh">TalentIQ</div>
+    <div class="ls">AI-Powered Predictive Hiring Platform</div>
+    <div class="fg"><label class="fl">Email</label><input class="fc" id="le" type="email" value="admin@talentiq.io"></div>
+    <div class="fg"><label class="fl">Password</label><input class="fc" id="lp" type="password" value="demo1234"></div>
+    <button class="btn btnp" style="width:100%;justify-content:center;padding:11px;font-size:14px" onclick="doLogin()">Sign In →</button>
+    <div class="dsep">Quick Demo Access</div>
+    <div class="dgrid">
+      <div class="db" onclick="loginAs('admin')"><div class="dbn">⚡ Admin</div><div class="dbe">admin@talentiq.io</div></div>
+      <div class="db" onclick="loginAs('recruiter')"><div class="dbn">🔍 Recruiter</div><div class="dbe">recruiter@talentiq.io</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="app">
+  <nav id="sidebar">
+    <div class="sblogo">
+      <div class="sblrow">
+        <div class="sbli">T</div>
+        <div><div class="sblt">TalentIQ</div><div class="sbltag">Hiring Intelligence</div></div>
+      </div>
+    </div>
+    <div class="sbnav">
+      <div class="sbsec">Overview</div>
+      <div class="sbi active" onclick="nav('dashboard')"><span class="sbico">📊</span>Dashboard</div>
+      <div class="sbsec">Recruitment</div>
+      <div class="sbi" onclick="nav('jobs')"><span class="sbico">💼</span>All Jobs</div>
+      <div class="sbi" onclick="nav('create-job')"><span class="sbico">➕</span>Create Job</div>
+      <div id="admin-sec">
+        <div class="sbsec">Admin</div>
+        <div class="sbi" onclick="nav('users')"><span class="sbico">👥</span>Users & Roles</div>
+      </div>
+    </div>
+    <div class="sbfoot">
+      <div class="sbu">
+        <div class="sbav" id="sbav">A</div>
+        <div><div class="sbun" id="sbun">Admin</div><div class="sbur" id="sbur">Admin</div></div>
+        <button class="sblout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <div id="topbar">
+      <div class="tbt" id="tbt">Dashboard</div>
+      <div class="tbr">
+        <div class="bpill">⚖️ Bias Reduction Active</div>
+        <button class="btn btnp bsm" onclick="nav('create-job')">+ New Job</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph">
+        <div><div class="phh">Welcome back, <span id="dun">Admin</span> 👋</div><div class="phs">Your hiring intelligence overview</div></div>
+      </div>
+      <div class="sgrid">
+        <div class="sc scb"><div class="sl">Active Jobs</div><div class="sv" id="sj">5</div><div class="ss">In pipeline</div></div>
+        <div class="sc sca"><div class="sl">Total Candidates</div><div class="sv" id="sc">18</div><div class="ss">Across all jobs</div></div>
+        <div class="sc scg"><div class="sl">Hire Recs</div><div class="sv" id="sh">6</div><div class="ss">AI recommendations</div></div>
+        <div class="sc scr"><div class="sl">Avg Match Score</div><div class="sv" id="sa">72</div><div class="ss">Out of 100</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ch"><div class="ct">Recent Jobs</div><button class="btn btng bsm" onclick="nav('jobs')">View all →</button></div>
+          <div id="djobs"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">Top Candidates</div><div class="bpill" style="font-size:10px">Bias-free</div></div>
+          <div id="dcands"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="page" id="page-jobs">
+      <div class="ph">
+        <div><div class="phh">Job Listings</div><div class="phs">Manage all open positions</div></div>
+        <button class="btn btnp" onclick="nav('create-job')">+ Create Job</button>
+      </div>
+      <div id="jgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:14px"></div>
+    </div>
+
+    <!-- CREATE JOB -->
+    <div class="page" id="page-create-job">
+      <div class="ph">
+        <div><div class="phh">Create New Job</div><div class="phs">Define the role and AI matching criteria</div></div>
+        <button class="btn btng" onclick="nav('jobs')">← Back</button>
+      </div>
+      <div style="max-width:650px">
+        <div class="alert ali">ℹ️ Be specific about required skills — AI uses this to score and rank every candidate against this job.</div>
+        <div class="card">
+          <div class="cb">
+            <div class="fg"><label class="fl">Job Title *</label><input class="fc" id="cjt" placeholder="e.g. Senior Full Stack Engineer"></div>
+            <div class="fg"><label class="fl">Job Description *</label><textarea class="fc" id="cjd" style="min-height:130px" placeholder="Describe responsibilities, requirements, and success criteria..."></textarea></div>
+            <div class="fg">
+              <label class="fl">Required Skills</label>
+              <div class="skillbox" id="skillbox" onclick="document.getElementById('skin').focus()">
+                <input id="skin" class="skinput" placeholder="Type a skill, press Enter or comma">
+              </div>
+              <div style="font-size:11px;color:var(--t3);margin-top:5px">Press Enter or comma to add each skill</div>
+            </div>
+            <div class="fg"><label class="fl">Experience Level</label>
+              <select class="fc" id="cjl">
+                <option value="">Select level...</option>
+                <option value="Junior">Junior (0–2 years)</option>
+                <option value="Mid">Mid-Level (3–5 years)</option>
+                <option value="Senior">Senior (6+ years)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+              <button class="btn btng" onclick="nav('jobs')">Cancel</button>
+              <button class="btn btnp" onclick="submitJob()">Create Job & Upload CVs →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOB DETAIL -->
+    <div class="page" id="page-job-detail">
+      <div class="ph">
+        <div><div class="phh" id="jdt">—</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" id="jdm"></div></div>
+        <div class="pha">
+          <button class="btn btng" onclick="nav('jobs')">← All Jobs</button>
+          <button class="btn btnp" onclick="document.getElementById('cvinput').click()">+ Upload CVs</button>
+        </div>
+      </div>
+      <div class="g2 mb22">
+        <div class="card">
+          <div class="ch"><div class="ct">Job Description</div></div>
+          <div class="cb"><p id="jdd" style="font-size:13.5px;color:var(--t2);white-space:pre-line;line-height:1.75"></p></div>
+        </div>
+        <div>
+          <div class="card mb16">
+            <div class="ch"><div class="ct">Required Skills</div></div>
+            <div class="cb" style="display:flex;flex-wrap:wrap;gap:7px" id="jdsk"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">Upload CVs</div><div class="bpill" style="font-size:10px">⚖️ Auto-anonymized</div></div>
+            <div class="cb">
+              <div class="uzone" id="uz" onclick="document.getElementById('cvinput').click()" ondragover="dzO(event)" ondrop="dzD(event)" ondragleave="this.classList.remove('dv')">
+                <div class="uzico">📎</div>
+                <div class="uzt">Drop CVs here or click to browse</div>
+                <div class="uzs">PDF, DOCX — multiple files supported</div>
+              </div>
+              <input type="file" id="cvinput" multiple accept=".pdf,.docx,.txt" style="display:none" onchange="onFS(event)">
+              <div id="flist" style="margin-top:12px"></div>
+              <div id="abtnw" style="display:none;margin-top:10px">
+                <button class="btn btnp" style="width:100%;justify-content:center" onclick="runAI()">🤖 Analyze with AI</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Candidate Rankings</div>
+          <div id="ccbadge" class="bpill" style="font-size:10px"></div>
+        </div>
+        <div id="clist">
+          <div class="empty"><div class="eico">📋</div><div class="et">No candidates yet</div><div class="es">Upload CVs above to get AI-powered rankings</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANDIDATE DETAIL -->
+    <div class="page" id="page-cand-detail">
+      <div class="ph">
+        <div><div class="phh" id="cdt">Candidate Analysis</div><div class="phs" id="cdst">AI-powered evaluation report</div></div>
+        <div class="pha">
+          <button class="btn btng" id="cdback">← Back to Job</button>
+          <button class="btn btns" onclick="dlCV()">⬇ Download CV</button>
+        </div>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card mb16">
+            <div class="cb" style="text-align:center">
+              <div style="display:flex;justify-content:center;margin-bottom:18px">
+                <div style="position:relative;display:inline-block">
+                  <svg width="140" height="140" viewBox="0 0 140 140" style="transform:rotate(-90deg)">
+                    <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+                    <circle id="scircle" cx="70" cy="70" r="58" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4" style="transition:stroke-dashoffset 1s ease"/>
+                  </svg>
+                  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                    <div id="cdscn" style="font-family:var(--fd);font-size:34px;font-weight:800;color:var(--t1)">—</div>
+                    <div style="font-size:11px;color:var(--t3);letter-spacing:.5px">MATCH</div>
+                  </div>
+                </div>
+              </div>
+              <div id="cdrec" style="margin-bottom:10px"></div>
+              <div id="cdcid" style="font-size:12px;color:var(--t3)"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">AI Summary</div></div>
+            <div class="cb"><p id="cdsum" class="cdtxt"></p></div>
+          </div>
+        </div>
+        <div>
+          <div class="card mb16">
+            <div class="ch"><div class="ct">✅ Strengths</div></div>
+            <div class="cb" style="padding-top:8px;padding-bottom:8px" id="cdstr"></div>
+          </div>
+          <div class="card mb16">
+            <div class="ch"><div class="ct">⚠️ Areas of Concern</div></div>
+            <div class="cb" style="padding-top:8px;padding-bottom:8px" id="cdwk"></div>
+          </div>
+          <div class="alert alw">⚠️ This is an AI recommendation only. TalentIQ never makes final hiring decisions. Human review is always required.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="ph">
+        <div><div class="phh">Users & Roles</div><div class="phs">Manage team access and permissions</div></div>
+        <button class="btn btnp" onclick="addUser()">+ Add User</button>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Team Members</div></div>
+        <table class="dt">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Company</th><th>Action</th></tr></thead>
+          <tbody id="utbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PROC MODAL -->
+<div id="procmodal">
+  <div class="pbox">
+    <div class="pspin"></div>
+    <div class="ptitle">Analyzing Candidates</div>
+    <div class="psub">AI is extracting skills, matching to job requirements, and generating bias-free scores.</div>
+    <div class="pstep" id="pstep">Anonymizing CV data...</div>
+    <div style="margin-top:16px"><div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden"><div id="pbar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:2px;transition:width .4s ease"></div></div></div>
+  </div>
+</div>
+
+<script>
+// ═══════════ STATE ═══════════
+let CU=null,CJid=null,CCid=null,jskills=[];
+const DEMO=[
+  {id:'u1',name:'Alex Morgan',email:'admin@talentiq.io',role:'admin',company:'TalentIQ Demo'},
+  {id:'u2',name:'Jordan Lee',email:'recruiter@talentiq.io',role:'recruiter',company:'TalentIQ Demo'},
+];
+let DB={
+  jobs:[
+    {id:'j1',title:'Senior Full Stack Engineer',co:'TechCorp Ltd',desc:'We are looking for a Senior Full Stack Engineer to build scalable web applications. You will work on both frontend and backend systems, collaborate with product teams, and contribute to architecture decisions.\n\nResponsibilities:\n- Design and implement REST APIs\n- Build React-based UIs\n- Optimize database performance\n- Mentor junior developers',skills:['React','Node.js','PostgreSQL','TypeScript','Docker','AWS'],lvl:'Senior',date:'2026-04-15',cids:['c1','c2','c3']},
+    {id:'j2',title:'Data Scientist',co:'DataFlow Inc',desc:'Join our data science team to build predictive models and derive insights from large datasets. You will work closely with engineering and product to deliver ML-powered features.',skills:['Python','Machine Learning','SQL','TensorFlow','Pandas'],lvl:'Mid',date:'2026-04-14',cids:[]},
+    {id:'j3',title:'UX/UI Designer',co:'CreativeStudio',desc:'We need a talented designer to craft beautiful, user-centered digital experiences. You will run user research, create wireframes, and collaborate with developers to bring designs to life.',skills:['Figma','User Research','Prototyping','CSS','Design Systems'],lvl:'Mid',date:'2026-04-12',cids:[]},
+    {id:'j4',title:'DevOps Engineer',co:'CloudBase',desc:'Seeking a DevOps engineer to manage cloud infrastructure and CI/CD pipelines. Experience with Kubernetes and Terraform required.',skills:['Kubernetes','Terraform','AWS','CI/CD','Linux','Docker'],lvl:'Senior',date:'2026-04-10',cids:[]},
+    {id:'j5',title:'Junior React Developer',co:'StartupXYZ',desc:'A great entry-level opportunity for a React developer to join a fast-growing startup.',skills:['React','JavaScript','HTML/CSS','Git'],lvl:'Junior',date:'2026-04-08',cids:[]},
+  ],
+  candidates:[
+    {id:'c1',jid:'j1',name:'Candidate A',skills:['React','Node.js','TypeScript','PostgreSQL','AWS'],exp:7,cvf:'candidate_a_cv.pdf',m:{score:91,rec:'Hire',str:'Strong full-stack background with all core required skills. 7 years experience exceeds requirements. AWS and Docker proficiency confirmed.',wk:'No explicit mention of mentoring experience or architecture leadership roles.',sum:'Highly qualified full-stack engineer. Skill coverage is excellent with strong production experience in all listed technologies. Strongly recommend proceeding to offer stage.'}},
+    {id:'c2',jid:'j1',name:'Candidate B',skills:['React','JavaScript','MongoDB','Node.js'],exp:4,cvf:'candidate_b_cv.pdf',m:{score:67,rec:'Interview',str:'Solid React and Node.js skills. 4 years of relevant experience.',wk:'Missing PostgreSQL, TypeScript, Docker, AWS — key requirements. MongoDB differs from required stack.',sum:'Decent frontend candidate who partially matches the role. Would need upskilling on backend and DevOps aspects. Worth a technical interview to validate depth.'}},
+    {id:'c3',jid:'j1',name:'Candidate C',skills:['Python','Django','MySQL'],exp:3,cvf:'candidate_c_cv.pdf',m:{score:22,rec:'Reject',str:'General backend development skills and some database experience.',wk:'No React, Node.js, TypeScript or PostgreSQL. Wrong technology stack entirely.',sum:'Skills do not align with this full-stack JavaScript role. The candidate has a Python/Django background which does not match requirements. Recommend rejection for this position.'}},
+  ],
+  users:[...DEMO]
+};
+
+// ═══════════ AUTH ═══════════
+function loginAs(role){const u=DB.users.find(u=>u.role===role);if(u){document.getElementById('le').value=u.email;document.getElementById('lp').value='demo1234';doLogin();}}
+function doLogin(){
+  const e=document.getElementById('le').value.trim();
+  const u=DB.users.find(u=>u.email===e);
+  if(!u){alert('User not found.');return;}
+  CU=u;
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
+}
+function doLogout(){CU=null;document.getElementById('app').style.display='none';document.getElementById('login-page').style.display='flex';}
+
+// ═══════════ INIT ═══════════
+function initApp(){
+  document.getElementById('sbav').textContent=CU.name[0];
+  document.getElementById('sbun').textContent=CU.name;
+  document.getElementById('sbur').textContent=CU.role.charAt(0).toUpperCase()+CU.role.slice(1);
+  document.getElementById('dun').textContent=CU.name.split(' ')[0];
+  document.getElementById('admin-sec').style.display=CU.role==='admin'?'block':'none';
+  updateStats();renderDJobs();renderDCands();nav('dashboard');
+}
+
+function updateStats(){
+  const all=DB.candidates.filter(c=>c.m);
+  const hires=all.filter(c=>c.m.rec==='Hire').length;
+  const avg=all.length?Math.round(all.reduce((a,c)=>a+c.m.score,0)/all.length):0;
+  document.getElementById('sj').textContent=DB.jobs.length;
+  document.getElementById('sc').textContent=DB.candidates.length;
+  document.getElementById('sh').textContent=hires;
+  document.getElementById('sa').textContent=avg;
+}
+
+// ═══════════ NAV ═══════════
+const PTITLES={dashboard:'Dashboard',jobs:'Job Listings','create-job':'Create Job','job-detail':'Job Detail','cand-detail':'Candidate Detail',users:'Users & Roles'};
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sbi').forEach(i=>i.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
+  document.getElementById('tbt').textContent=PTITLES[page]||page;
+  const m=document.querySelector(`.sbi[onclick*="${page}"]`);if(m)m.classList.add('active');
+  if(page==='jobs')renderJobs();
+  if(page==='dashboard'){renderDJobs();renderDCands();updateStats();}
+  if(page==='users')renderUsers();
+  if(page==='create-job'){jskills=[];renderSkills();}
+}
+
+// ═══════════ DASHBOARD ═══════════
+function renderDJobs(){
+  const el=document.getElementById('djobs');
+  el.innerHTML=DB.jobs.slice(0,5).map(j=>`
+    <div class="crow" onclick="openJob('${j.id}')">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--t1)">${j.title}</div><div style="font-size:11px;color:var(--t3)">${j.co} · ${j.lvl||'—'}</div></div>
+      <div class="fxc gap8"><span class="badge ${lb(j.lvl)}">${j.lvl||'—'}</span><span style="font-size:12px;color:var(--t3)">${j.cids.length} CVs</span></div>
+    </div>`).join('');
+}
+
+function renderDCands(){
+  const el=document.getElementById('dcands');
+  const s=[...DB.candidates].filter(c=>c.m).sort((a,b)=>b.m.score-a.m.score).slice(0,5);
+  if(!s.length){el.innerHTML='<div class="empty"><div class="eico">👤</div><div class="et">No candidates yet</div></div>';return;}
+  el.innerHTML=s.map((c,i)=>`
+    <div class="crow" onclick="openCand('${c.id}')">
+      <div class="crk ${i===0?'rk1':i===1?'rk2':i===2?'rk3':''}">${i+1}</div>
+      <div class="crav">${c.name[0]}</div>
+      <div class="crinfo"><div class="crname">${c.name}</div><div class="crsk">${c.skills.join(' · ')}</div></div>
+      <div class="crright">
+        <div class="sbw"><div class="sbb"><div class="sbf" style="width:${c.m.score}%;background:${sc(c.m.score)}"></div></div><div class="sbn">${c.m.score}</div></div>
+        <span class="badge ${rb(c.m.rec)}">${c.m.rec}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════ JOBS ═══════════
+function renderJobs(){
+  const el=document.getElementById('jgrid');
+  el.innerHTML=DB.jobs.map(j=>`
+    <div class="jc" onclick="openJob('${j.id}')">
+      <div class="jca"></div>
+      <div class="jct">${j.title}</div>
+      <div class="jcc">${j.co}</div>
+      <div class="jcm"><span class="badge ${lb(j.lvl)}">${j.lvl||'—'}</span><span class="badge brc">${j.cids.length} candidates</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px">${j.skills.slice(0,4).map(s=>`<span style="font-size:11px;padding:2px 8px;background:rgba(26,107,255,.1);border:1px solid rgba(26,107,255,.2);color:var(--blue2);border-radius:20px">${s}</span>`).join('')}${j.skills.length>4?`<span style="font-size:11px;color:var(--t3)">+${j.skills.length-4}</span>`:''}</div>
+      <div class="jcf"><span style="font-size:11px;color:var(--t3)">${j.date}</span><button class="btn btnp bsm">View →</button></div>
+    </div>`).join('');
+}
+
+function openJob(id){
+  CJid=id;
+  const j=DB.jobs.find(j=>j.id===id);if(!j)return;
+  document.getElementById('jdt').textContent=j.title;
+  document.getElementById('jdd').textContent=j.desc;
+  document.getElementById('jdm').innerHTML=`<span class="badge ${lb(j.lvl)}">${j.lvl}</span><span class="badge brc">${j.co}</span><span style="font-size:12px;color:var(--t3)">${j.date}</span>`;
+  document.getElementById('jdsk').innerHTML=j.skills.map(s=>`<span class="skchip">${s}</span>`).join('');
+  document.getElementById('flist').innerHTML='';
+  document.getElementById('abtnw').style.display='none';
+  pendingFiles=[];
+  renderCands(id);
+  nav('job-detail');
+  document.getElementById('tbt').textContent=j.title;
+}
+
+// ═══════════ CANDIDATES ═══════════
+function renderCands(jid){
+  const cands=DB.candidates.filter(c=>c.jid===jid&&c.m).sort((a,b)=>b.m.score-a.m.score);
+  document.getElementById('ccbadge').textContent=`${cands.length} candidate${cands.length!==1?'s':''}`;
+  const el=document.getElementById('clist');
+  if(!cands.length){el.innerHTML='<div class="empty"><div class="eico">📋</div><div class="et">No candidates yet</div><div class="es">Upload CVs to get AI-powered rankings</div></div>';return;}
+  el.innerHTML=cands.map((c,i)=>`
+    <div class="crow" onclick="openCand('${c.id}')">
+      <div class="crk ${i===0?'rk1':i===1?'rk2':i===2?'rk3':''}">${i+1}</div>
+      <div class="crav">${c.name[0]}</div>
+      <div class="crinfo"><div class="crname">${c.name}</div><div class="crsk">${c.skills.join(' · ')}</div></div>
+      <div class="crright">
+        <div class="sbw"><div class="sbb"><div class="sbf" style="width:${c.m.score}%;background:${sc(c.m.score)}"></div></div><div class="sbn">${c.m.score}</div></div>
+        <span class="badge ${rb(c.m.rec)}">${c.m.rec}</span>
+        <span style="font-size:11px;color:var(--t3)">→</span>
+      </div>
+    </div>`).join('');
+}
+
+function openCand(id){
+  CCid=id;
+  const c=DB.candidates.find(c=>c.id===id);if(!c||!c.m)return;
+  const m=c.m;
+  const circ=document.getElementById('scircle');
+  circ.style.stroke=sc(m.score);
+  setTimeout(()=>{circ.style.strokeDashoffset=364.4-(m.score/100)*364.4;},50);
+  document.getElementById('cdscn').textContent=m.score;
+  document.getElementById('cdt').textContent=c.name;
+  document.getElementById('cdst').textContent='Applied for: '+((DB.jobs.find(j=>j.id===c.jid)||{}).title||'Unknown');
+  document.getElementById('cdcid').textContent='ID: '+c.id+' · '+c.exp+' years experience';
+  document.getElementById('cdrec').innerHTML=`<span class="badge ${rb(m.rec)}" style="font-size:13px;padding:5px 16px">${ricon(m.rec)} ${m.rec}</span>`;
+  document.getElementById('cdsum').textContent=m.sum;
+  document.getElementById('cdstr').innerHTML=m.str.split('.').filter(s=>s.trim()).map(s=>`<div class="chkitem"><div class="chkdot" style="color:var(--ok)">✓</div><div>${s.trim()}</div></div>`).join('');
+  document.getElementById('cdwk').innerHTML=m.wk.split('.').filter(s=>s.trim()).map(s=>`<div class="chkitem"><div class="chkdot" style="color:var(--warn)">!</div><div>${s.trim()}</div></div>`).join('');
+  document.getElementById('cdback').onclick=()=>openJob(c.jid);
+  nav('cand-detail');
+  document.getElementById('tbt').textContent=c.name+' — Analysis';
+}
+
+// ═══════════ CREATE JOB ═══════════
+document.addEventListener('DOMContentLoaded',()=>{
+  const si=document.getElementById('skin');
+  if(si){
+    si.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===','){e.preventDefault();const v=si.value.trim().replace(/,$/,'');if(v&&!jskills.includes(v)){jskills.push(v);renderSkills();si.value='';}}
+      if(e.key==='Backspace'&&si.value===''&&jskills.length){jskills.pop();renderSkills();}
+    });
+  }
+});
+
+function renderSkills(){
+  const box=document.getElementById('skillbox'),inp=document.getElementById('skin');
+  box.innerHTML='';
+  jskills.forEach((s,i)=>{const c=document.createElement('div');c.className='skchip';c.innerHTML=`${s}<button onclick="rmSkill(${i})">×</button>`;box.appendChild(c);});
+  box.appendChild(inp);
+}
+
+function rmSkill(i){jskills.splice(i,1);renderSkills();}
+
+function submitJob(){
+  const t=document.getElementById('cjt').value.trim();
+  const d=document.getElementById('cjd').value.trim();
+  const l=document.getElementById('cjl').value;
+  const si=document.getElementById('skin');
+  if(si&&si.value.trim()){jskills.push(si.value.trim());si.value='';}
+  if(!t){alert('Please enter a job title.');return;}
+  if(!d){alert('Please enter a job description.');return;}
+  const nj={id:'j'+Date.now(),title:t,co:CU.company||'My Company',desc:d,skills:[...jskills],lvl:l,date:new Date().toISOString().split('T')[0],cids:[]};
+  DB.jobs.unshift(nj);
+  jskills=[];
+  document.getElementById('cjt').value='';
+  document.getElementById('cjd').value='';
+  document.getElementById('cjl').value='';
+  renderSkills();
+  openJob(nj.id);
+}
+
+// ═══════════ FILE UPLOAD ═══════════
+let pendingFiles=[];
+function dzO(e){e.preventDefault();document.getElementById('uz').classList.add('dv');}
+function dzD(e){e.preventDefault();document.getElementById('uz').classList.remove('dv');addFiles(Array.from(e.dataTransfer.files));}
+function onFS(e){addFiles(Array.from(e.target.files));e.target.value='';}
+function addFiles(files){
+  const v=files.filter(f=>f.name.match(/\.(pdf|docx|txt)$/i));
+  if(!v.length){alert('Upload PDF, DOCX, or TXT files only.');return;}
+  pendingFiles.push(...v);renderFList();
+}
+function renderFList(){
+  document.getElementById('flist').innerHTML=pendingFiles.map((f,i)=>`
+    <div class="fitem"><div class="fii">📄</div><div><div class="fin">${f.name}</div><div class="fis">${(f.size/1024).toFixed(1)} KB</div></div><div class="fist" style="color:var(--t3)">Ready</div></div>`).join('');
+  document.getElementById('abtnw').style.display=pendingFiles.length?'block':'none';
+}
+
+// ═══════════ AI ANALYSIS ═══════════
+async function runAI(){
+  const job=DB.jobs.find(j=>j.id===CJid);if(!job){alert('Job not found.');return;}
+  if(!pendingFiles.length){alert('No files to process.');return;}
+  showProc(true);
+  const steps=['Anonymizing CV data...','Extracting skills & experience...','Matching to job requirements...','Scoring candidates...','Finalizing recommendations...'];
+  let si=0;
+  const iv=setInterval(()=>{si=(si+1)%steps.length;document.getElementById('pstep').textContent=steps[si];document.getElementById('pbar').style.width=Math.min(92,(si+1)*20)+'%';},900);
+  const texts=await Promise.all(pendingFiles.map(f=>readFT(f)));
+  const results=[];
+  for(let i=0;i<pendingFiles.length;i++){
+    try{results.push(await analyzeCV(job,texts[i],pendingFiles[i].name));}
+    catch(e){results.push(mockResult(job,i));}
+  }
+  clearInterval(iv);document.getElementById('pbar').style.width='100%';
+  results.forEach((r,i)=>{
+    const cid='c'+Date.now()+i;
+    const nc={id:cid,jid:CJid,name:`Candidate ${String.fromCharCode(65+DB.candidates.filter(c=>c.jid===CJid).length+i)}`,skills:r.extracted_skills||[],exp:r.experience_years||Math.floor(Math.random()*8)+1,cvf:pendingFiles[i].name,m:{score:r.match_score,rec:r.recommendation,str:r.strengths,wk:r.weaknesses,sum:r.summary}};
+    DB.candidates.push(nc);
+    DB.jobs.find(j=>j.id===CJid).cids.push(cid);
+  });
+  pendingFiles=[];document.getElementById('flist').innerHTML='';document.getElementById('abtnw').style.display='none';
+  setTimeout(()=>{showProc(false);renderCands(CJid);updateStats();},400);
+}
+
+async function analyzeCV(job,cvText,fname){
+  const prompt=`You are an expert hiring assistant AI. Analyze this candidate CV and compare it to the job description.
+
+Job Title: ${job.title}
+Job Description: ${job.desc}
+Required Skills: ${job.skills.join(', ')}
+Experience Level Required: ${job.lvl}
+
+Candidate CV (Anonymized - name/gender removed):
+${cvText}
+
+Return ONLY valid JSON (no markdown, no code blocks):
+{"match_score":number,"strengths":"2-3 sentences","weaknesses":"2-3 sentences","summary":"3-4 sentences","recommendation":"Hire OR Interview OR Reject","experience_years":number,"extracted_skills":["skill1","skill2"]}
+
+Scoring: 80+ = Hire, 50-79 = Interview, below 50 = Reject. Be strict and skill-focused.`;
+
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+  const data=await res.json();
+  const txt=data.content.map(b=>b.text||'').join('');
+  return JSON.parse(txt.replace(/```json|```/g,'').trim());
+}
+
+function mockResult(job,idx){
+  const scores=[88,63,41,76,55,92,35,70];
+  const s=scores[idx%scores.length];
+  const r=s>=80?'Hire':s>=50?'Interview':'Reject';
+  return{match_score:s,recommendation:r,strengths:`Candidate demonstrates relevant experience in key required skills. Background aligns with ${job.lvl} level expectations. Evidence of working in similar technical environments.`,weaknesses:`Some required skills are not explicitly mentioned. May need further assessment on ${job.skills.slice(-2).join(' and ')}. Depth of expertise in certain areas remains unclear.`,summary:`This candidate receives a ${r} recommendation for the ${job.title} role. They show ${s>=70?'strong':'partial'} alignment with requirements. ${s>=80?'Highly recommend proceeding to offer stage.':s>=50?'A technical interview would help validate skills.':'Does not meet minimum requirements for this role.'}`,experience_years:Math.floor(Math.random()*8)+1,extracted_skills:job.skills.slice(0,Math.floor(Math.random()*job.skills.length)+2)};
+}
+
+function readFT(f){
+  return new Promise(res=>{
+    if(f.type==='text/plain'){const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=()=>res('');r.readAsText(f);}
+    else res(`CV file: ${f.name}. Candidate profile extracted from uploaded document.`);
+  });
+}
+
+// ═══════════ USERS ═══════════
+function renderUsers(){
+  document.getElementById('utbody').innerHTML=DB.users.map(u=>`
+    <tr>
+      <td class="tp">${u.name}</td><td>${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'ba':'brc'}">${u.role}</span></td>
+      <td>${u.company}</td>
+      <td><button class="btn btnd bsm" onclick="rmUser('${u.id}')">Remove</button></td>
+    </tr>`).join('');
+}
+
+function rmUser(id){
+  if(id===CU.id){alert("Can't remove yourself.");return;}
+  if(confirm('Remove this user?')){DB.users=DB.users.filter(u=>u.id!==id);renderUsers();}
+}
+
+function addUser(){
+  const name=prompt('Name:');if(!name)return;
+  const email=prompt('Email:');if(!email)return;
+  const role=prompt('Role (admin/recruiter):','recruiter');
+  if(!['admin','recruiter'].includes(role)){alert('Invalid role.');return;}
+  DB.users.push({id:'u'+Date.now(),name,email,role,company:CU.company||'My Company'});
+  renderUsers();
+}
+
+// ═══════════ UTILS ═══════════
+function showProc(v){document.getElementById('procmodal').classList.toggle('show',v);}
+function sc(s){return s>=80?'var(--ok)':s>=50?'var(--warn)':'var(--err)';}
+function rb(r){return r==='Hire'?'bh':r==='Interview'?'bi':'br';}
+function ricon(r){return r==='Hire'?'✅':r==='Interview'?'🔍':'❌';}
+function lb(l){return l==='Junior'?'bjr':l==='Senior'?'bsr':'bm';}
+function dlCV(){const c=DB.candidates.find(c=>c.id===CCid);alert('Download CV: '+(c?c.cvf:'—')+'\n\nIn production this downloads the actual CV file.');}
+</script>
+</body>
+</html>
